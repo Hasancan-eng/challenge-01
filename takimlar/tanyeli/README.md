@@ -7,7 +7,7 @@ T3 Gemstone O1, uçaktaki USB kameranın görüntüsünde rakip İHA'yı kartın
 | İHA tespiti, mAP@0.5 (450 resimlik ayrık test seti) | **0,956** |
 | Eğitim verisi | 6.354 etiketli İHA resmi + 1.500 İHA'sız resim (test setinden ayrı) |
 | Hızlandırıcıda çalışan düğüm | **221 / 221** (CPU'ya düşen katman yok) |
-| Gösteride tespit / kameradan komuta gecikme | ~25 fps / ~45 ms |
+| Gösteride tespit hızı / kareden tespite gecikme | ~25 fps / ~45 ms |
 | İnternet, harici hızlandırıcı, bulut | Yok, çıkarımın tamamı kartta |
 
 ![Canlı tespit](docs/canli_tespit.jpg)
@@ -41,7 +41,7 @@ Aynı anda tespitli görüntü kaydedilir ve yerdeki bilgisayara tarayıcı üze
 - **Kart:** T3 Gemstone O1 (TI AM67A), uçağın gövdesinde; referans ortam.
 - **Kamera:** Logitech C920 Pro USB kamera, 640×360 @ 30 fps (gösteri) ya da MJPEG 1280×720 @ 30 fps (uçuş kaydı). Odak sabit uzak odağa kilitlenir.
 - **Kart üstü sensör:** ICM-20948 9 eksenli IMU (SPI, `/dev/spidev0.3`); ek kütüphane olmadan doğrudan okunur.
-- **Uçuş kontrolcüsü ve yüzeyler:** Cube Orange (USB, MAVLink), kanatçık ve V kuyruk servoları. Kart, yüzey komutlarını Cube'a RC override olarak verir.
+- **Uçuş kontrolcüsü ve yüzeyler:** Cube Orange (Pixhawk ailesi; USB, MAVLink), kanatçık ve V kuyruk servoları. Kart, yüzey komutlarını Cube'a RC override olarak verir.
 - **Bağlantı:** Kart bilgisayara USB-C ile bağlanır; canlı ekran bu USB ağı (192.168.7.2) üzerinden izlenir.
 
 ![Düzenek](docs/duzenek.jpg)
@@ -128,7 +128,7 @@ Gösteri uygulamasında (videodaki ölçümler, kamera 640×360):
 |---|---|
 | Kamera | ~27–28 fps |
 | Tespit | ~25 fps (kamera, hazırlama, çıkarım ve çizim ayrı iş parçacıklarında) |
-| Kameradan komuta gecikme | ~45 ms |
+| Kareden tespite gecikme (kare alınınca kutular hazır olana kadar) | ~45 ms |
 | Yüzey komutu | 50 Hz (IMU her döngüde, tespit geldikçe) |
 
 ### Bilinen sınırlar
@@ -139,7 +139,7 @@ Gösteri uygulamasında (videodaki ölçümler, kamera 640×360):
 
 ## Demo videosu
 
-Video bağlantısı teslimden önce buraya eklenecektir.
+**https://www.youtube.com/watch?v=4ELuxaKnbls**
 
 Videoda kartın canlı çalışması üç bölümde gösterilir: (1) donanım: kart, C920 kamera, kablolar; (2) hedefe yönelme: kameraya gösterilen İHA görüntüsü kartta tespit edilip kutu içine alınır, hedefin yerine göre kanatçık ve V kuyruk komutu üretilir; (3) IMU ile dengeleme: kart gövdeden çıkarılıp eğilir, kartın kendi IMU'su (ICM-20948) eğimi ölçer ve yüzeyler uçağı düzeltecek yönde oynar. Ekranın altında tespit FPS'i, kamera FPS'i, gecikme ve çıkarımın kartta yapıldığı görülür. Kameraya gösterilen görüntüler test setinde yoktur; test seti yalnızca `degerlendir.sh` ile ölçülen başarım için kullanılır.
 
