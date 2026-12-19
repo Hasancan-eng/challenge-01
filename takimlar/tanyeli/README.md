@@ -1,6 +1,6 @@
-# Tanyeli · Kart üzerinde İHA tespiti, IMU ile yönelme ve dengeleme
+# Tanyeli · Kart üzerinde İHA tespiti, takibi ve IMU ile hedefe yönelme
 
-T3 Gemstone O1, uçaktaki USB kameranın görüntüsünde rakip İHA'yı kartın yapay zekâ hızlandırıcısında (C7x/MMA, TIDL) gerçek zamanlı tespit eder; hedefin görüntüdeki yerini kartın kendi IMU'sundan (ICM-20948) ölçtüğü uçak duruşuyla birleştirip kanatçık ve V kuyruk komutu üretir; hedef yokken uçağı dengede tutar.
+T3 Gemstone O1, uçaktaki USB kameranın görüntüsünde rakip İHA'yı kartın yapay zekâ hızlandırıcısında (C7x/MMA, TIDL) gerçek zamanlı tespit eder ve tek hedefe kilitlenip takip eder; hedefin görüntüdeki yerini kartın kendi IMU'sundan (ICM-20948) ölçtüğü uçak duruşuyla birleştirip kanatçık ve V kuyruk komutu üretir; hedef yokken uçağı dengede tutar.
 
 | Kartta ölçülen | |
 |---|---|
@@ -30,9 +30,10 @@ Savaşan İHA görevlerinde uçağın, kamerasında görünen rakip İHA'yı far
 
 1. **Tespit:** Kamera görüntüsü kartın hızlandırıcısındaki YOLO11s modelinden geçer, İHA kutuları bulunur (`src/yonelme/gosteri.py`).
 2. **Duruş:** Kartın üzerindeki ICM-20948'in jiroskobu ve ivmeölçeri tümleyici bir süzgeçle birleştirilip uçağın yatış ve burun açısı hesaplanır (`src/yonelme/imu.py`, `src/yonelme/yonelme.py` içindeki `Durus`).
-3. **Yönelme:** Hedefin görüntüdeki yeri, uçağın yatışına göre ufka döndürülür ve istenen yatış ile burun açısına çevrilir; istenen ve ölçülen açı arasındaki farka göre kanatçık ve irtifa (V kuyruk) komutu üretilir. Hedef 3 kare üst üste görülmeden kilitlenilmez, 1 saniye görülmeyince bırakılır; kilitliyken başka parlak bir nesneye atlanmaz (`komut`, `sec`).
-4. **Dengeleme:** Hedef yokken istenen açılar sıfırdır; kart eğildikçe IMU'ya göre düzeltme komutu verilir.
-5. **Komut:** Komutlar 50 Hz'te uçuş kontrolcüsüne MAVLink ile gönderilir (`src/yonelme/servo.py`). Güvenlik için yalnızca kanatçık ve irtifa kanalları oynar, motora hiçbir zaman komut gitmez; uçuş kontrolcüsü MANUAL modda ve motor kilidi kapalı değilse komut gönderilmez.
+3. **Takip:** Hedef 3 kare üst üste görülünce kilitlenilir. Sonraki karelerde son konuma en yakın kutu aynı hedef sayılır, uzaktaki başka bir nesneye atlanmaz; hedef 1 saniye görülmezse bırakılır. Ayrı bir takip modeli kullanılmaz (`sec`, `ana`).
+4. **Yönelme:** Hedefin görüntüdeki yeri, uçağın yatışına göre ufka döndürülür ve istenen yatış ile burun açısına çevrilir; istenen ve ölçülen açı arasındaki farka göre kanatçık ve irtifa (V kuyruk) komutu üretilir (`komut`).
+5. **Dengeleme:** Hedef yokken istenen açılar sıfırdır; kart eğildikçe IMU'ya göre düzeltme komutu verilir.
+6. **Komut:** Komutlar 50 Hz'te uçuş kontrolcüsüne MAVLink ile gönderilir (`src/yonelme/servo.py`). Güvenlik için yalnızca kanatçık ve irtifa kanalları oynar, motora hiçbir zaman komut gitmez; uçuş kontrolcüsü MANUAL modda ve motor kilidi kapalı değilse komut gönderilmez.
 
 Aynı anda tespitli görüntü kaydedilir ve yerdeki bilgisayara tarayıcı üzerinden canlı aktarılır (internet gerekmez).
 
@@ -131,11 +132,27 @@ Gösteri uygulamasında (videodaki ölçümler, kamera 640×360):
 | Kareden tespite gecikme (kare alınınca kutular hazır olana kadar) | ~45 ms |
 | Yüzey komutu | 50 Hz (IMU her döngüde, tespit geldikçe) |
 
+### Yanlış alarm (İHA'sız resimler)
+
+Modelin eğitiminde kullanılmayan, içinde uçak etiketi olmayan **200 resimde** (COCO 2017 doğrulama bölümünden sabit tohum 2026 ile rastgele seçildi) verdiği yanlış alarmlar:
+
+| Güven eşiği | Yanlış alarm veren resim | Toplam yanlış kutu |
+|---|---|---|
+| **0,35** (uygulamada kullanılan) | **3 / 200 (%1,5)** | 3 |
+| 0,50 | 1 / 200 (%0,5) | 1 |
+| 0,70 | 0 / 200 | 0 |
+
+Bu ölçüm **bilgisayarda, işlemcide, 32 bit** modelle yapıldı; kartta yapılmadı. Aynı düzenek test setinin ilk 40 resminde mAP@0.5 0,944 verdi, yani yukarıdaki işlemci sonucuyla aynı. Eğitimdeki İHA'sız örnekler de COCO'dan (farklı bölüm, farklı resimler) geldiği için bu oran, hiç görülmemiş ortamlarda daha yüksek olabilir; eğitim sırasındaki doğrulamada kullanılan 300 COCO resmiyle çakışma ayrıca denetlenmedi. Yanlış alarmlar bir uçurtma ve iki kayakçıdır. Betik: [`training/yanlis_alarm.py`](training/yanlis_alarm.py), resim listesi ve puanlar: [`docs/yanlis_alarm.json`](docs/yanlis_alarm.json).
+
 ### Bilinen sınırlar
 
 - **Test seti ile gerçek uçuş arasındaki fark:** Test seti, eğitim verisiyle aynı kaynaktan (havadan çekilmiş İHA görüntüleri) gelir. Kendi uçağımızla yaptığımız ön denemelerde, uçak yerdeyken model hedefi büyük çoğunlukla buldu; gökyüzü arka planında, el kamerasıyla yakından ve alışılmadık açılardan çekilen karelerde ise belirgin şekilde daha az buldu. Yani başarım hedefin boyutuna, açısına ve arka plana bağlıdır ve gerçek uçuş görüntüsünde tablodakinden düşük olabilir. Bunun için kendi uçağımızın görüntüleriyle ve hedefi gökyüzü arka planlarına yerleştirdiğimiz örneklerle eğitilmiş bir sürüm üzerinde çalışılmaktadır.
 - **Gösteri yerde yapılmıştır:** Videodaki yönelme ve dengeleme yer gösterimidir; motor hiçbir zaman çalıştırılmaz. Sistemin uçakta, havada (canlı uçuş) denenmesi planlanmıştı; teslim süresine yetişmediği için yapılamadı. Canlı uçuş testleri, sonraki aşamada (final teslimi 21 Ocak 2027) uçuş kayıtlarıyla yeniden eğitilmiş modelle birlikte yapılacaktır.
 - **Hız:** Tespit hızı (~25 fps gösteride, ~12 fps uçuş kaydedicide) kamera hızının (30 fps) altındadır; kayıt ve canlı görüntü bundan etkilenmez, komut en yeni tespitten üretilir.
+
+### Sonraki aşama
+
+Teslim edilen sistemde O1 tespiti ve yönelme komutunu üretir, yüzeyleri MAVLink üzerinden ayrı uçuş kontrolcüsü (Cube Orange) oynatır. Final aşamasında ikinci bir uçakta ayrı uçuş kontrolcüsünü kaldırıp ArduPlane ile İHA tespitini **aynı O1 üzerinde** birlikte çalıştırmayı hedefliyoruz. ArduPilot karta kuruldu ([docs/ardupilot.md](docs/ardupilot.md)); bu düzenle uçuş testi henüz yapılmadı.
 
 ## Demo videosu
 
