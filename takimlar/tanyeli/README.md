@@ -134,7 +134,7 @@ Gösteri uygulamasında (videodaki ölçümler, kamera 640×360):
 ### Bilinen sınırlar
 
 - **Test seti ile gerçek uçuş arasındaki fark:** Test seti, eğitim verisiyle aynı kaynaktan (havadan çekilmiş İHA görüntüleri) gelir. Kendi uçağımızla yaptığımız ön denemelerde, uçak yerdeyken model hedefi büyük çoğunlukla buldu; gökyüzü arka planında, el kamerasıyla yakından ve alışılmadık açılardan çekilen karelerde ise belirgin şekilde daha az buldu. Yani başarım hedefin boyutuna, açısına ve arka plana bağlıdır ve gerçek uçuş görüntüsünde tablodakinden düşük olabilir. Bunun için kendi uçağımızın görüntüleriyle ve hedefi gökyüzü arka planlarına yerleştirdiğimiz örneklerle eğitilmiş bir sürüm üzerinde çalışılmaktadır.
-- **Gösteri yerde yapılmıştır:** Videodaki yönelme ve dengeleme yer gösterimidir; motor hiçbir zaman çalıştırılmaz. Sistemin uçakta, havada denenmesi planlanmıştı; teslim süresi içinde gerçekleştirilemedi. Uçuş denemesi ve uçuş kayıtlarıyla yeniden eğitilmiş model final aşamasına (21 Ocak 2027) planlanmaktadır.
+- **Gösteri yerde yapılmıştır:** Videodaki yönelme ve dengeleme yer gösterimidir; motor hiçbir zaman çalıştırılmaz. Sistemin uçakta, havada (canlı uçuş) denenmesi planlanmıştı; teslim süresine yetişmediği için yapılamadı. Canlı uçuş testleri, sonraki aşamada (final teslimi 21 Ocak 2027) uçuş kayıtlarıyla yeniden eğitilmiş modelle birlikte yapılacaktır.
 - **Hız:** Tespit hızı (~25 fps gösteride, ~12 fps uçuş kaydedicide) kamera hızının (30 fps) altındadır; kayıt ve canlı görüntü bundan etkilenmez, komut en yeni tespitten üretilir.
 
 ## Demo videosu
