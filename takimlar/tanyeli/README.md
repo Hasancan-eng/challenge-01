@@ -161,7 +161,7 @@ Anthropic Claude (Claude Code): eğitim ve derleme betiklerinin, kart üzerindek
 
 - **Takım:** Tanyeli
 - **Takım Kaptanı:** [Hasancan-eng](https://github.com/Hasancan-eng)
-- **Üyeler:** [Hasancan-eng](https://github.com/Hasancan-eng)
+- **Üyeler:** [Hasancan-eng](https://github.com/Hasancan-eng), [sevvalhub](https://github.com/sevvalhub), [erkanokg481](https://github.com/erkanokg481)
 - **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
