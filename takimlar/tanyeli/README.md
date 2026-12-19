@@ -139,7 +139,7 @@ Gösteri uygulamasında (videodaki ölçümler, kamera 640×360):
 
 ## Demo videosu
 
-YOUTUBE_BAGLANTISI
+Video bağlantısı teslimden önce buraya eklenecektir.
 
 Videoda kartın canlı çalışması üç bölümde gösterilir: (1) donanım: kart, C920 kamera, kablolar; (2) hedefe yönelme: kameraya gösterilen İHA görüntüsü kartta tespit edilip kutu içine alınır, hedefin yerine göre kanatçık ve V kuyruk komutu üretilir; (3) IMU ile dengeleme: kart gövdeden çıkarılıp eğilir, kartın kendi IMU'su (ICM-20948) eğimi ölçer ve yüzeyler uçağı düzeltecek yönde oynar. Ekranın altında tespit FPS'i, kamera FPS'i, gecikme ve çıkarımın kartta yapıldığı görülür. Kameraya gösterilen görüntüler test setinde yoktur; test seti yalnızca `degerlendir.sh` ile ölçülen başarım için kullanılır.
 
