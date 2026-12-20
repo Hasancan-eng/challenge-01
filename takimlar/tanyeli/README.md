@@ -2,6 +2,13 @@
 
 T3 Gemstone O1, uçaktaki USB kameranın görüntüsünde rakip İHA'yı kartın yapay zekâ hızlandırıcısında (C7x/MMA, TIDL) gerçek zamanlı tespit eder ve tek hedefe kilitlenip takip eder; hedefin görüntüdeki yerini kartın kendi IMU'sundan (ICM-20948) ölçtüğü uçak duruşuyla birleştirip kanatçık ve V kuyruk komutu üretir; hedef yokken uçağı dengede tutar.
 
+**Neden farklı?**
+
+- **Kart sorununu çözüp modeli yeniden eğittik:** SiLU katmanları hızlandırıcıyı kilitlediği için model ReLU ile kendi verimizle yeniden eğitildi; 221 düğümün tamamı hızlandırıcıda, yalnız CPU'ya göre ~29 kat hızlı.
+- **Kartın tamamını aynı anda kullanıyor:** Kameradan İHA tespiti ve takibi (C7x/MMA), kartın kendi IMU'suyla duruş ölçümü ve dengeleme, tespitli kamera görüntüsünün kartta kaydı ve uçuş kontrolcüsüne 50 Hz yüzey komutu birlikte, internetsiz çalışır. Tespit gösteride ~25 fps, kareden sonuca gecikme ~45 ms.
+- **Ölçtük ve sınırlarını yazdık:** 450 resimlik ayrık test setinde mAP@0.5 0,956 (kartta), İHA'sız resimlerde yanlış alarm oranı ve bilinen sınırlar aşağıda.
+- **Sonraki hedef havada tespit:** ArduPlane (sabit kanat) karta kuruldu ve hata vermeden çalışıyor. Donanım bağlantıları tamamlanıp yer testleri yapıldıktan sonra iki uçakla havada, bir uçağın diğerini tespit ettiği deneme planlanıyor (aşağıda "Sonraki aşama").
+
 | Kartta ölçülen | |
 |---|---|
 | İHA tespiti, mAP@0.5 (450 resimlik ayrık test seti) | **0,956** |
@@ -153,7 +160,7 @@ Bu ölçüm **bilgisayarda, işlemcide, 32 bit** modelle yapıldı; kartta yapı
 
 ### Sonraki aşama
 
-Teslim edilen sistemde O1 tespiti ve yönelme komutunu üretir, yüzeyleri MAVLink üzerinden ayrı uçuş kontrolcüsü (Cube Orange) oynatır. Final aşamasında ikinci bir uçakta ayrı uçuş kontrolcüsünü kaldırıp ArduPlane ile İHA tespitini **aynı O1 üzerinde** birlikte çalıştırmayı hedefliyoruz. ArduPilot karta kuruldu ([docs/ardupilot.md](docs/ardupilot.md)); hata vermeden çalışıyor. Donanım entegrasyonu ve yazılım geliştirme süreçleri devam ediyor; İHA tespitiyle birlikte tam sistem testi ve uçuş testi henüz yapılmadı.
+Teslim edilen sistemde O1 tespiti ve yönelme komutunu üretir, yüzeyleri MAVLink üzerinden ayrı uçuş kontrolcüsü (Cube Orange) oynatır. Final aşamasında ikinci bir uçakta ayrı uçuş kontrolcüsünü kaldırıp ArduPlane ile İHA tespitini **aynı O1 üzerinde** birlikte çalıştırmayı hedefliyoruz. ArduPilot karta kuruldu ([docs/ardupilot.md](docs/ardupilot.md)); hata vermeden çalışıyor. Donanım entegrasyonu ve yazılım geliştirme süreçleri devam ediyor; İHA tespitiyle birlikte tam sistem testi ve uçuş testi henüz yapılmadı. Plan: donanım bağlantılarının tamamlanması, yer testleri, ardından iki uçakla havada, bir uçağın diğerini kart üzerinde tespit ettiği deneme.
 
 ## Demo videosu
 
