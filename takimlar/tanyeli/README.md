@@ -89,8 +89,9 @@ Uçuş kaydedici (kamera kaydı + tespit, açılışta başlayabilir) ayrıca ku
   - Takımın Roboflow'da etiketlediği **Cherry Dataset v2** (CC BY 4.0): havadan ve yerden çekilmiş sabit kanatlı İHA görüntüleri; eğitimde **6.354** etiketli resim, YOLO biçiminde tek sınıf kutu etiketi.
   - İHA'sız negatif örnekler: **COCO 2017** eğitim setinden **1.500** resim (etiketsiz; yanlış alarmları azaltmak için).
   - Doğrulama: Cherry Dataset'in doğrulama bölümünden 800 İHA resmi + 300 COCO negatifi.
-  - Veri seti repoya konmamıştır.
-- **Test verisi:** [`test-seti/`](test-seti/) içinde **450** resim ve **569** İHA kutusu. Cherry Dataset v2'nin **test bölümünden** rastgele (sabit tohum 2026) seçildi; bu bölüm eğitimde, doğrulamada ve hızlandırıcı kalibrasyonunda hiç kullanılmadı. Roboflow bölümleri resim bazında ayırdığı için aynı videodan gelen benzer kareler farklı bölümlere düşebilir; resim benzerliği karşılaştırmasıyla yaptığımız kontrolde test bölümündeki 799 resmin yaklaşık 20'si (%2,5) eğitimdeki bir kareye çok benziyordu. Biçim: `goruntuler/`, `etiketler/` (YOLO .txt), `siniflar.txt`.
+  - Görüntülerin bir bölümü herkese açık YouTube uçuş videolarından alınmış ekran görüntüleridir; bu görüntülerin hakları sahiplerine aittir.
+  - Eğitim veri seti repoya konmamıştır.
+- **Test verisi:** [`test-seti/`](test-seti/) içinde **450** resim ve **569** İHA kutusu. Cherry Dataset v2'nin **test bölümünden** rastgele (sabit tohum 2026) seçildi; bu bölüm eğitimde, doğrulamada ve hızlandırıcı kalibrasyonunda hiç kullanılmadı. Roboflow bölümleri resim bazında ayırdığı için aynı videodan gelen benzer kareler farklı bölümlere düşebilir; resim benzerliği karşılaştırmasıyla yaptığımız kontrolde test bölümündeki 799 resmin yaklaşık 20'si (%2,5) eğitimdeki bir kareye çok benziyordu. Test setinde döndürülmüş ve birleştirilmiş (mozaik) örnekler de vardır. Biçim: `goruntuler/`, `etiketler/` (YOLO .txt), `siniflar.txt`.
 - **Eğitim süreci:** Ortam: Windows 11, NVIDIA RTX 4050 (6 GB), Ultralytics 8.4, PyTorch. Takımın daha önce eğittiği SiLU'lu YOLO11s ağırlıklarından başlayarak ReLU'lu mimaride 9 tur (SGD, lr0 0,005, kosinüs öğrenme hızı, 640 piksel, mozaik son turlarda kapalı), ardından 3 tur ince ayar (lr0 0,002, mozaiksiz). Doğrulama setinde mAP@0.5 0,944, mAP@0.5:0.95 0,633. Betikler: [`training/egit.py`](training/egit.py), bilgisayarda değerlendirme [`training/pc_degerlendir.py`](training/pc_degerlendir.py).
 - **Hızlandırıcıya derleme:** [`training/pt_onnx.py`](training/pt_onnx.py) ile YOLO kafası 6 ham çıkışta kesilerek ONNX'e aktarıldı (kutu çözme ve NMS kartta numpy ile yapılır). TI `edgeai-tidl-tools` 11_00_06_00 (`onnxruntime_tidl`) ile Google Colab'da (x86) 8 bit derlendi; kalibrasyon için test seti dışı 20 kare kullanıldı. Defter: [`training/hizlandirici_derle.ipynb`](training/hizlandirici_derle.ipynb), betik: [`training/derle.py`](training/derle.py). Kartı kilitleyen bellek düzenlerini arayan yardımcı: [`training/bellek.py`](training/bellek.py); SiLU'yu tek adımlık işlemle değiştirme denemesi: [`training/aktivasyon.py`](training/aktivasyon.py).
 - **Hızlandırıcıda / CPU'da çalışan kısım:** ONNX grafiğinin **221 düğümünün tamamı** tek bir TIDL alt grafiği olarak hızlandırıcıda çalışır (`model/artifacts/onnxrtMetaData.txt`: `numGraphNodes=221`; derleme günlüğü: "Offloaded Nodes - 221, Total Nodes - 221"). CPU'da (ARM Cortex-A53) yalnızca şunlar çalışır: görüntüyü 384×640 giriş tuvaline yerleştirme, 6 ham çıkıştan DFL kutu çözme, eşikleme ve NMS (`src/model_calistir.py`, numpy); ayrıca IMU okuma, duruş süzgeci ve yüzey komutu hesabı.
@@ -152,7 +153,7 @@ Bu ölçüm **bilgisayarda, işlemcide, 32 bit** modelle yapıldı; kartta yapı
 
 ### Sonraki aşama
 
-Teslim edilen sistemde O1 tespiti ve yönelme komutunu üretir, yüzeyleri MAVLink üzerinden ayrı uçuş kontrolcüsü (Cube Orange) oynatır. Final aşamasında ikinci bir uçakta ayrı uçuş kontrolcüsünü kaldırıp ArduPlane ile İHA tespitini **aynı O1 üzerinde** birlikte çalıştırmayı hedefliyoruz. ArduPilot karta kuruldu ([docs/ardupilot.md](docs/ardupilot.md)); donanım entegrasyonu ve yazılım geliştirme süreçleri devam ediyor. Bu düzenle uçuş testi henüz yapılmadı.
+Teslim edilen sistemde O1 tespiti ve yönelme komutunu üretir, yüzeyleri MAVLink üzerinden ayrı uçuş kontrolcüsü (Cube Orange) oynatır. Final aşamasında ikinci bir uçakta ayrı uçuş kontrolcüsünü kaldırıp ArduPlane ile İHA tespitini **aynı O1 üzerinde** birlikte çalıştırmayı hedefliyoruz. ArduPilot karta kuruldu ([docs/ardupilot.md](docs/ardupilot.md)); hata vermeden çalışıyor. Donanım entegrasyonu ve yazılım geliştirme süreçleri devam ediyor; İHA tespitiyle birlikte tam sistem testi ve uçuş testi henüz yapılmadı.
 
 ## Demo videosu
 
@@ -174,7 +175,7 @@ Takım, TEKNOFEST Savaşan İHA çalışmaları için daha önce SiLU aktivasyon
 
 ## Kullanılan yapay zekâ araçları
 
-Anthropic Claude (Claude Code): eğitim ve derleme betiklerinin, kart üzerindeki uygulamaların, değerlendirme betiğinin ve bu belgenin yazılmasında ve sorun gidermede yardımcı olarak kullanıldı. Sonuçlar kartta ölçülmüştür.
+Claude Code: kod, ölçüm ve belge hazırlığında ve sorun gidermede yardımcı olarak kullanıldı. Test seti başarımı, hız ve gecikme **kartta** ölçülmüştür; yalnızca yanlış alarm testi ve karşılaştırma için verilen 32 bit sonuç bilgisayarda alınmıştır.
 
 ## Takım ve lisans
 
@@ -186,7 +187,7 @@ Anthropic Claude (Claude Code): eğitim ve derleme betiklerinin, kart üzerindek
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - Ultralytics YOLO11 (eğitim), AGPL-3.0: https://github.com/ultralytics/ultralytics
-  - Cherry Dataset v2 (takımın Roboflow projesi), CC BY 4.0
+  - Cherry Dataset v2 (takımın Roboflow projesi), CC BY 4.0; YouTube'dan alınan görüntülerin hakları sahiplerine aittir
   - COCO 2017 (negatif örnekler), açıklamalar CC BY 4.0, görüntüler Flickr kullanım koşullarına tabi: https://cocodataset.org
   - TI edgeai-tidl-tools / onnxruntime-tidl (derleme ve çalışma), BSD-3-Clause: https://github.com/TexasInstruments/edgeai-tidl-tools
   - pymavlink (LGPL-3.0) ve pySerial (BSD-3-Clause): gösteri uygulamasının uçuş kontrolcüsüyle haberleşmesi

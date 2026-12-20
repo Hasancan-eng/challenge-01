@@ -1,6 +1,6 @@
 # Aynı kartı uçuş kontrolcüsü olarak kullanma (ArduPlane)
 
-Bu bölüm yarışma değerlendirmesinin parçası değildir. O1'in kart üstü sensörleri (ICM-20948 IMU ve pusula, barometre) ve 40 pinli başlıktaki donanım PWM çıkışları sayesinde kart, İHA tespitiyle aynı anda ArduPlane çalıştırabilir.
+Bu bölüm yarışma değerlendirmesinin parçası değildir. O1'in kart üstü sensörleri (ICM-20948 IMU ve pusula, barometre) ve 40 pinli başlıktaki donanım PWM çıkışları sayesinde kart ArduPlane çalıştırabilir. ArduPilot karta kuruldu ve hata vermeden çalışıyor; donanım entegrasyonu sürüyor. Hedef, İHA tespitiyle aynı anda çalıştırmaktır; bu düzenin tam testi henüz yapılmadı.
 
 ## Kurulum
 
