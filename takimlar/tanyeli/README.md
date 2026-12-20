@@ -152,13 +152,15 @@ Bu ölçüm **bilgisayarda, işlemcide, 32 bit** modelle yapıldı; kartta yapı
 
 ### Sonraki aşama
 
-Teslim edilen sistemde O1 tespiti ve yönelme komutunu üretir, yüzeyleri MAVLink üzerinden ayrı uçuş kontrolcüsü (Cube Orange) oynatır. Final aşamasında ikinci bir uçakta ayrı uçuş kontrolcüsünü kaldırıp ArduPlane ile İHA tespitini **aynı O1 üzerinde** birlikte çalıştırmayı hedefliyoruz. ArduPilot karta kuruldu ([docs/ardupilot.md](docs/ardupilot.md)); bu düzenle uçuş testi henüz yapılmadı.
+Teslim edilen sistemde O1 tespiti ve yönelme komutunu üretir, yüzeyleri MAVLink üzerinden ayrı uçuş kontrolcüsü (Cube Orange) oynatır. Final aşamasında ikinci bir uçakta ayrı uçuş kontrolcüsünü kaldırıp ArduPlane ile İHA tespitini **aynı O1 üzerinde** birlikte çalıştırmayı hedefliyoruz. ArduPilot karta kuruldu ([docs/ardupilot.md](docs/ardupilot.md)); donanım entegrasyonu ve yazılım geliştirme süreçleri devam ediyor. Bu düzenle uçuş testi henüz yapılmadı.
 
 ## Demo videosu
 
 **https://www.youtube.com/watch?v=4ELuxaKnbls**
 
 Videoda kartın canlı çalışması üç bölümde gösterilir: (1) donanım: kart, C920 kamera, kablolar; (2) hedefe yönelme: kameraya gösterilen İHA görüntüsü kartta tespit edilip kutu içine alınır, hedefin yerine göre kanatçık ve V kuyruk komutu üretilir; (3) IMU ile dengeleme: kart gövdeden çıkarılıp eğilir, kartın kendi IMU'su (ICM-20948) eğimi ölçer ve yüzeyler uçağı düzeltecek yönde oynar. Ekranın altında tespit FPS'i, kamera FPS'i, gecikme ve çıkarımın kartta yapıldığı görülür. Kameraya gösterilen görüntüler test setinde yoktur; test seti yalnızca `degerlendir.sh` ile ölçülen başarım için kullanılır.
+
+Videoda yüzü görünen kişiler takım üyeleridir ve görüntülerinin kullanılmasına onay vermişlerdir.
 
 ## Bu yarışmadaki katkı
 
